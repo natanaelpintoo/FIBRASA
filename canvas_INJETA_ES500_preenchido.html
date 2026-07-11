@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Canvas de Projetos · FIBRASA S/A</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --verde-inst:#185226;   /* POR QUÊ */
+  --verde-c:#137845;      /* O QUÊ */
+  --azul-c:#0D6EB5;       /* QUEM */
+  --verde-a:#56AE31;      /* COMO */
+  --azul-a:#33B5E9;       /* QUANDO/QUANTO */
+  --grafite:#333333;
+  --cinza-med:#6b7280;
+  --cinza-claro:#f4f5f4;
+  --cinza-borda:#e2e5e2;
+  --branco:#fff;
+  --off:#fafbfa;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Poppins',Aptos,Calibri,Arial,sans-serif;background:var(--off);color:var(--grafite);font-size:13px;-webkit-font-smoothing:antialiased}
+
+/* ===== CABEÇALHO ===== */
+header{background:var(--verde-inst);border-bottom:3px solid var(--verde-a);padding:16px 26px 12px;position:sticky;top:0;z-index:60;box-shadow:0 3px 14px rgba(24,82,38,.25)}
+.hd-top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:16px}
+.brand-chip{background:#fff;border-radius:10px;padding:7px 10px;display:flex;align-items:center;justify-content:center}
+.brand-mark{height:40px;width:auto;display:block}
+.brand-txt .t1{font-weight:700;font-size:16px;color:#fff;letter-spacing:.3px}
+.brand-txt .t2{font-weight:300;font-size:10.5px;color:rgba(255,255,255,.75);text-transform:uppercase;letter-spacing:2.5px}
+.hd-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font-family:'Poppins';font-size:11.5px;font-weight:500;padding:8px 14px;border-radius:7px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;transition:all .15s}
+.btn:hover{background:#fff;color:var(--verde-inst);border-color:#fff}
+.btn.danger:hover{background:#fff;border-color:#fff;color:#b91c1c}
+
+.proj-meta{display:grid;grid-template-columns:2.2fr 1fr 1fr 1fr 1fr;gap:12px;margin-top:14px}
+.meta-field{display:flex;flex-direction:column;gap:3px}
+.meta-field label{font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:1.2px;color:rgba(255,255,255,.85)}
+.meta-field input,.meta-field select{font-family:'Poppins';font-size:13px;font-weight:500;border:none;border-bottom:1.5px solid rgba(255,255,255,.35);background:transparent;padding:4px 2px;color:#fff;outline:none;transition:all .15s}
+.meta-field select option{color:var(--grafite);background:#fff}
+.meta-field input:focus,.meta-field select:focus{border-color:#fff}
+.meta-field.req label::after{content:" *";color:#9BE07C;font-size:11px}
+.meta-field.req input,.meta-field.req select{background:rgba(255,255,255,.16);border-bottom:1.5px solid var(--verde-a);border-radius:6px 6px 0 0;padding:5px 8px}
+.meta-field.req.filled input,.meta-field.req.filled select{background:transparent;border-bottom-color:rgba(255,255,255,.35);padding:4px 2px;border-radius:0}
+.meta-field.req.filled input:focus,.meta-field.req.filled select:focus{border-bottom-color:#fff}
+.meta-field input::placeholder{color:rgba(255,255,255,.45);font-weight:400}
+#projNome{font-size:15px;font-weight:600}
+
+.progress-row{display:flex;align-items:center;gap:12px;margin-top:12px}
+.progress-label{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:1.5px;color:rgba(255,255,255,.75);white-space:nowrap}
+.progress-track{flex:1;height:5px;background:rgba(255,255,255,.22);border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--verde-a),var(--azul-a));border-radius:99px;width:0%;transition:width .4s ease}
+.progress-pct{font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:500;color:#fff;min-width:80px;text-align:right}
+
+/* ===== ESTRUTURA TRADICIONAL DO CANVAS ===== */
+.canvas-wrap{max-width:1720px;margin:0 auto;padding:20px 18px 8px;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:minmax(420px,auto) auto;gap:14px;align-items:stretch}
+.pillar:not(.foraescopo-row){grid-row:1}
+.foraescopo-row{grid-column:1 / -1;grid-row:2;padding-top:12px;border-color:var(--grafite)}
+.p-fora .num{background:var(--grafite)} .p-fora .ct{color:var(--grafite)} .p-fora .note{border-left-color:var(--grafite);background:#f1f1f0;text-decoration-color:#999} .p-fora .add:hover{color:var(--grafite)}
+
+/* coluna-pilar com moldura tracejada, como no PM Canvas clássico */
+.pillar{border:2px dashed;border-radius:12px;padding:34px 10px 10px;position:relative;display:flex;flex-direction:column;gap:10px;background:rgba(255,255,255,.35)}
+.pillar-tab{position:absolute;top:-16px;left:50%;transform:translateX(-50%);color:#fff;font-weight:700;font-size:13px;letter-spacing:1px;text-transform:uppercase;padding:6px 20px;border-radius:8px;white-space:nowrap;font-style:italic}
+
+.pillar.porque{border-color:var(--verde-inst)}   .pillar.porque .pillar-tab{background:var(--verde-inst)}
+.pillar.oque{border-color:var(--verde-c)}        .pillar.oque .pillar-tab{background:var(--verde-c)}
+.pillar.quem{border-color:var(--azul-c)}         .pillar.quem .pillar-tab{background:var(--azul-c)}
+.pillar.como{border-color:var(--verde-a)}        .pillar.como .pillar-tab{background:var(--verde-a)}
+.pillar.quando{border-color:var(--azul-a)}       .pillar.quando .pillar-tab{background:var(--azul-a);color:#083a52}
+
+/* grid interno: mesma altura de linhas nas 5 colunas */
+.card{min-height:76px;flex:2 1 auto}
+.card.r2{flex-grow:2}
+.card.r3{flex-grow:3}
+.card.r4{flex-grow:4}
+
+/* faixa de restrições atravessando QUEM + COMO */
+.restricoes-row{grid-column:3 / span 2;grid-row:2;padding-top:12px}
+
+/* ===== CARDS ===== */
+.card{background:var(--branco);border:1px solid var(--cinza-borda);border-radius:9px;display:flex;flex-direction:column;overflow:hidden;transition:box-shadow .15s}
+.card:hover{box-shadow:0 2px 12px rgba(0,0,0,.08)}
+.card-hd{display:flex;align-items:center;gap:8px;padding:8px 10px 6px;border-bottom:1px solid var(--cinza-claro)}
+.card-hd .num{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;color:#fff;width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.card-hd .ct{font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.6px;flex:1;line-height:1.2}
+.card-hd .add{width:20px;height:20px;border-radius:5px;border:1px solid var(--cinza-borda);background:#fff;color:var(--cinza-med);font-size:13px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+.card-hd .add:hover{border-color:currentColor}
+.card-hint{font-size:9px;font-weight:300;color:var(--cinza-med);padding:5px 10px 1px;line-height:1.35}
+.card-body{flex:1;padding:6px 8px 9px;display:flex;flex-direction:column;gap:6px;overflow:visible}
+.foraescopo-row .card-body{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));align-content:start;gap:6px 8px}
+.card[data-id="linhadotempo"] .card-body{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:5px 6px}
+.card[data-id="linhadotempo"] .note-wrap:last-child{grid-column:1/-1}
+.card[data-id="custos"] .card-body{display:grid;grid-template-columns:1fr;align-content:start}
+
+/* cor por pilar aplicada a numeração, título e borda das notas */
+.p-porque .num{background:var(--verde-inst)} .p-porque .ct{color:var(--verde-inst)} .p-porque .note{border-left-color:var(--verde-inst)} .p-porque .add:hover{color:var(--verde-inst)}
+.p-oque .num{background:var(--verde-c)}      .p-oque .ct{color:var(--verde-c)}      .p-oque .note{border-left-color:var(--verde-c)}      .p-oque .add:hover{color:var(--verde-c)}
+.p-quem .num{background:var(--azul-c)}       .p-quem .ct{color:var(--azul-c)}       .p-quem .note{border-left-color:var(--azul-c)}       .p-quem .add:hover{color:var(--azul-c)}
+.p-como .num{background:var(--verde-a)}      .p-como .ct{color:var(--verde-a)}      .p-como .note{border-left-color:var(--verde-a)}      .p-como .add:hover{color:var(--verde-a)}
+.p-quando .num{background:var(--azul-a);color:#083a52} .p-quando .ct{color:#0d6eb5} .p-quando .note{border-left-color:var(--azul-a)} .p-quando .add:hover{color:var(--azul-c)}
+
+/* notas */
+.note-wrap{position:relative}
+.note{background:var(--cinza-claro);border-left:3px solid var(--verde-a);border-radius:6px;padding:5px 22px 5px 8px;font-size:11px;line-height:1.4;outline:none;transition:background .15s;word-break:break-word}
+.note:focus{background:#eef2ee}
+.note:empty::before{content:attr(data-ph);color:#b0b6b0;font-weight:300}
+.note .del{position:absolute;top:4px;right:5px;width:16px;height:16px;border:none;background:transparent;color:#b0b6b0;font-size:13px;line-height:1;cursor:pointer;border-radius:4px;display:none;align-items:center;justify-content:center}
+.note-wrap:hover .del{display:flex}
+.note .del:hover{color:#b91c1c}
+
+/* ===== RODAPÉ ===== */
+footer{display:flex;align-items:center;justify-content:space-between;padding:12px 26px 20px;max-width:1720px;margin:0 auto;flex-wrap:wrap;gap:8px}
+footer .f1{font-size:10px;font-weight:300;color:var(--cinza-med)}
+footer .f2{font-size:9.5px;font-weight:500;color:var(--verde-inst);text-transform:uppercase;letter-spacing:1.5px;border:1px solid var(--cinza-borda);border-radius:99px;padding:4px 12px}
+
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--verde-inst);color:#fff;font-size:12px;font-weight:500;padding:10px 20px;border-radius:8px;opacity:0;pointer-events:none;transition:all .3s;z-index:99}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ===== IMPRESSÃO A3 PAISAGEM ===== */
+@media print{
+  @page{size:A3 landscape;margin:7mm}
+  body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .hd-actions,.progress-row,.card-hd .add,.note .del,.card-hint{display:none!important}
+  header{padding:6px 8px;border-bottom:2px solid var(--verde-a);position:static;box-shadow:none}
+  .meta-field.req input,.meta-field.req select{background:transparent}
+  .canvas-wrap{padding:14px 0 4px;gap:8px;grid-template-rows:minmax(0,1fr) auto}
+  .pillar{padding:22px 6px 6px;gap:6px}
+  .card{min-height:44px}
+  .meta-field.req input,.meta-field.req select{background:transparent;padding:4px 2px}
+  .pillar-tab{font-size:10px;padding:4px 12px;top:-12px}
+  .card{box-shadow:none;break-inside:avoid}
+  .card-body{overflow:visible}
+  .note{font-size:8.5px;padding:3px 6px;line-height:1.3}
+  .card-hd .ct{font-size:9px}
+  footer{padding:5px 8px}
+}
+
+/* ===== RESPONSIVO ===== */
+@media(max-width:1150px){
+  .canvas-wrap{grid-template-columns:1fr 1fr;grid-template-rows:none}
+  .pillar.porque,.pillar.oque,.pillar.quando,.pillar.quem,.pillar.como:not(.restricoes-row){grid-row:auto}
+  .foraescopo-row{grid-column:auto;grid-row:auto}
+  .foraescopo-row .card-body,.card[data-id="linhadotempo"] .card-body{grid-template-columns:1fr}
+  .pillar{grid-template-rows:none}
+  .card,.card.r2,.card.r3,.card.r4{flex-grow:1;min-height:110px}
+  .proj-meta{grid-template-columns:1fr 1fr}
+}
+@media(max-width:640px){
+  .canvas-wrap{grid-template-columns:1fr}
+  .proj-meta{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hd-top">
+    <div class="brand">
+      <div class="brand-chip"><img class="brand-mark" alt="FIBRASA" src="data:image/png;base64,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"></div>
+      <div class="brand-txt">
+        <div class="t1">FIBRASA S/A</div>
+        <div class="t2">Canvas de Projetos · INJETA ES 500</div>
+      </div>
+    </div>
+    <div class="hd-actions">
+      <button class="btn" onclick="exportJSON()">⬇ Exportar JSON</button>
+      <button class="btn" onclick="document.getElementById('importFile').click()">⬆ Importar JSON</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+      <button class="btn" onclick="window.print()">🖨 Imprimir / PDF</button>
+      <button class="btn danger" onclick="novoCanvas()">Restaurar original</button>
+    </div>
+  </div>
+
+  <div class="proj-meta">
+    <div class="meta-field req"><label>Projeto</label><input id="projNome" data-k="nome" placeholder="Nome do projeto"></div>
+    <div class="meta-field req"><label>Unidade / BU</label>
+      <select data-k="bu">
+        <option value="">Selecionar…</option>
+        <option>Corporativo</option>
+        <option>Termoformagem ES</option>
+        <option>Injeção ES</option>
+        <option>Termoformagem NE</option>
+        <option>Injeção NE</option>
+      </select>
+    </div>
+    <div class="meta-field req"><label>Patrocinador</label><input data-k="sponsor" placeholder="Diretoria responsável"></div>
+    <div class="meta-field req"><label>Gerente do projeto</label><input data-k="gp" placeholder="Nome"></div>
+    <div class="meta-field req"><label>Data / versão</label><input data-k="data" placeholder="DD/MM/AAAA · v1"></div>
+  </div>
+
+  <div class="progress-row">
+    <span class="progress-label">Preenchimento</span>
+    <div class="progress-track"><div class="progress-fill" id="pfill"></div></div>
+    <span class="progress-pct" id="ppct">0/14 blocos</span>
+  </div>
+</header>
+
+<main class="canvas-wrap" id="canvas">
+
+  <!-- ===== PILAR 1 · POR QUÊ ===== -->
+  <div class="pillar porque">
+    <div class="pillar-tab">Por quê?</div>
+
+    <section class="card p-porque r2" data-id="justificativas">
+      <div class="card-hd"><span class="num">1</span><span class="ct">Justificativa</span><button class="add">+</button></div>
+      <div class="card-hint">Necessidades, oportunidades ou demandas não atendidas.</div>
+      <div class="card-body"></div>
+    </section>
+
+    <section class="card p-porque r2" data-id="objetivo">
+      <div class="card-hd"><span class="num">2</span><span class="ct">Objetivo SMART</span><button class="add">+</button></div>
+      <div class="card-hint">Objetivo específico, mensurável, atingível, relevante e com prazo.</div>
+      <div class="card-body"></div>
+    </section>
+
+    <section class="card p-porque r2" data-id="beneficios">
+      <div class="card-hd"><span class="num">3</span><span class="ct">Benefícios</span><button class="add">+</button></div>
+      <div class="card-hint">Valores tangíveis ou intangíveis após a implantação: elevar algo bom e/ou reduzir algo ruim.</div>
+      <div class="card-body"></div>
+    </section>
+  </div>
+
+  <!-- ===== PILAR 2 · O QUÊ ===== -->
+  <div class="pillar oque">
+    <div class="pillar-tab">O quê?</div>
+
+    <section class="card p-oque r2" data-id="produto">
+      <div class="card-hd"><span class="num">4</span><span class="ct">Resultado (Produto)</span><button class="add">+</button></div>
+      <div class="card-hint">O que será entregue para o cliente do projeto.</div>
+      <div class="card-body"></div>
+    </section>
+
+    <section class="card p-oque r4" data-id="requisitos">
+      <div class="card-hd"><span class="num">5</span><span class="ct">Requisitos</span><button class="add">+</button></div>
+      <div class="card-hint">Características desejáveis ou necessárias do resultado: desempenho, confiabilidade, funcionalidades, qualidade.</div>
+      <div class="card-body"></div>
+    </section>
+  </div>
+
+  <!-- ===== PILAR 3 · QUEM ===== -->
+  <div class="pillar quem">
+    <div class="pillar-tab">Quem?</div>
+
+    <section class="card p-quem r3" data-id="stakeholders">
+      <div class="card-hd"><span class="num">6</span><span class="ct">Stakeholders externos</span><button class="add">+</button></div>
+      <div class="card-hint">Pessoas ou organizações envolvidas ou afetadas pelo projeto.</div>
+      <div class="card-body"></div>
+    </section>
+
+    <section class="card p-quem r3" data-id="equipe">
+      <div class="card-hd"><span class="num">7</span><span class="ct">Equipe</span><button class="add">+</button></div>
+      <div class="card-hint">Papéis necessários para realizar as entregas do projeto.</div>
+      <div class="card-body"></div>
+    </section>
+  </div>
+
+  <!-- ===== PILAR 4 · COMO ===== -->
+  <div class="pillar como">
+    <div class="pillar-tab">Como?</div>
+
+    <section class="card p-como r2" data-id="premissas">
+      <div class="card-hd"><span class="num">8</span><span class="ct">Premissas</span><button class="add">+</button></div>
+      <div class="card-hint">Suposições ou condições consideradas verdadeiras. Se falharem, viram riscos.</div>
+      <div class="card-body"></div>
+    </section>
+
+    <section class="card p-como r2" data-id="entregas">
+      <div class="card-hd"><span class="num">9</span><span class="ct">Grupo de entregas (Escopo)</span><button class="add">+</button></div>
+      <div class="card-hint">O que deve ser feito para entregar o projeto com sucesso.</div>
+      <div class="card-body"></div>
+    </section>
+
+    <section class="card p-como r2" data-id="restricoes">
+      <div class="card-hd"><span class="num">10</span><span class="ct">Restrições</span><button class="add">+</button></div>
+      <div class="card-hint">Limitações do projeto; imposições que o projeto deve atender: orçamento, prazo, normas, alçadas, tecnologia.</div>
+      <div class="card-body"></div>
+    </section>
+  </div>
+
+  <!-- ===== PILAR 5 · QUANDO? QUANTO? ===== -->
+  <div class="pillar quando">
+    <div class="pillar-tab">Quando? Quanto?</div>
+
+    <section class="card p-quando r2" data-id="riscos">
+      <div class="card-hd"><span class="num">11</span><span class="ct">Riscos</span><button class="add">+</button></div>
+      <div class="card-hint">Incertezas de alto nível: probabilidade × impacto e resposta prevista.</div>
+      <div class="card-body"></div>
+    </section>
+
+    <section class="card p-quando r2" data-id="linhadotempo">
+      <div class="card-hd"><span class="num">12</span><span class="ct">Linha do tempo</span><button class="add">+</button></div>
+      <div class="card-hint">Datas-limite das entregas; marcos de alto nível refinados no planejamento.</div>
+      <div class="card-body"></div>
+    </section>
+
+    <section class="card p-quando r2" data-id="custos">
+      <div class="card-hd"><span class="num">13</span><span class="ct">Custo</span><button class="add">+</button></div>
+      <div class="card-hint">Estimativa por grupo de entrega. Marcar [estimativa] até validação.</div>
+      <div class="card-body"></div>
+    </section>
+  </div>
+
+  <!-- ===== FORA DE ESCOPO · faixa horizontal na base, atravessando as 5 colunas ===== -->
+  <div class="pillar foraescopo-row">
+    <section class="card p-fora" data-id="foraescopo" style="min-height:76px">
+      <div class="card-hd"><span class="num">14</span><span class="ct">Fora de escopo</span><button class="add">+</button></div>
+      <div class="card-hint">O que explicitamente NÃO faz parte do projeto — protege contra escopo oculto e alinha expectativas com stakeholders.</div>
+      <div class="card-body"></div>
+    </section>
+  </div>
+
+</main>
+
+<footer>
+  <div class="f1">FIBRASA S/A · Canvas de Projetos · Diretoria Administrativo-Financeira · <span id="saveStatus"></span></div>
+  <div class="f2">Uso interno · Confidencial</div>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='fibrasa_canvas_injeta_es500';
+var DEFAULT_DATA={"meta": {"nome": "INJETA ES 500 — Nova Fábrica de Injeção Plástica (ES)", "bu": "Injeção ES", "sponsor": "Diretoria Comercial e Industrial", "gp": "[definir]", "data": "11/07/2026 · v2"}, "blocks": {"justificativas": ["Ampliar a capacidade de embalagens rígidas (baldes e tampas) em 1.800 t/semestre para atender à demanda crescente no Sudeste, Sul e Centro-Oeste e diversificar o portfólio, elevando o market share da Fibrasa em 7 p.p. — hoje em ~14% em embalagens rígidas — com a nova capacidade de injeção como alavanca central desse crescimento.", "Oportunidade de conversão de embalagem: migrar clientes que hoje usam lata metálica para o balde plástico injetado Fibrasa, capturando mercado adjacente e ampliando a base endereçável."], "objetivo": ["Colocar em operação, até dezembro/2026, a nova unidade de injeção plástica no ES — INJETA ES 500 — com 10 máquinas injetoras instaladas e comissionadas e 7 moldes de balde + 3 moldes de tampa qualificados, atingindo capacidade/venda de 500 t/mês com 100% de aderência ao cronograma de obra civil, equipamentos e subestação (Meta Card Estratégico 2026).", "Específico: linha Injeção ES · Mensurável: t/mês vendidas e % aderência ao cronograma · Alcançável: ramp-up progressivo mapeado (jul–dez/26) · Relevante: contribui à meta de 27.194 t em 2026 · Temporal: dez/2026."], "beneficios": ["Contribuição de +1.800 t/ano ao volume total de vendas do grupo (parte da meta de 27.194 t em 2026).", "Incremento de GOC de R$ 6,5 milhões em 2026.", "Novos clientes e mercados na região Sudeste, com redução de frete e lead time.", "Ampliação do portfólio com 7 modelos de baldes (B15L, B16L FS, B16L RET, B16L TR2, B18L RET, B18L TRAD, B20L TRAD) e 3 modelos de tampa.", "Diversificação de receita e maior resiliência frente a clientes estratégicos."], "produto": ["Fábrica de injeção plástica operacional no ES (obra civil + subestação concluídas).", "10 máquinas injetoras instaladas e comissionadas.", "7 moldes de balde em produção: B15L, B16L FS, B16L RET, B16L TR2, B18L RET, B18L TRAD, B20L TRAD.", "3 moldes de tampa qualificados.", "Baldes e tampas homologados junto aos clientes-alvo (AKZO NOBEL, CARGILL, SEARA, DEKEL, AGROFOODS, FV INDÚSTRIA, SIKA/VEDACIT entre os TOP 5 projetados).", "Volume total projetado jul–dez/26: 2.040 t (PPT Projeção Injeção ES)."], "requisitos": ["As 10 máquinas injetoras devem ter capacidade técnica compatível com os 7 moldes de balde e os 3 moldes de tampa da linha ES.", "Cumprir os prazos conforme cronogramas de entrega de obras, máquinas e moldes.", "Obra civil e subestação elétrica dimensionadas para suportar a operação simultânea das 10 máquinas.", "Homologação técnica e aprovação de preço em cada cliente-alvo antes do início do fornecimento regular."], "stakeholders": ["TOP 5 clientes projetados (Injeção ES): AKZO NOBEL, CARGILL, SIKA/VEDACIT, SEARA, DEKEL, AGROFOODS, FV INDÚSTRIA.", "Pipeline em testes/homologação: Vedacit, Cargill, Bautech, Doremus, Alibem, Ledur, Naturovos, Carino, Dovac, Bunge, Eucatex, Hidroquímica, Dryko, Vini Color, Hydronorth, Viva Cor, Revest.", "Diretoria Comercial e Diretoria Industrial (patrocínio).", "Fornecedores de máquinas injetoras e de moldes.", "Fornecedores de IML.", "Áreas internas impactadas: Engenharia/Obras, Manutenção, Qualidade, Supply Chain, Automação/TD&I, RH e Industrial."], "equipe": ["Gerente do Projeto (Injeção ES).", "Engenharia de Obras Civis e Subestação.", "Manutenção / Instalação das máquinas injetoras.", "Equipe Industrial (Gerente Industrial).", "Equipe Comercial — condução de testes e homologações com clientes.", "Qualidade — homologação técnica dos baldes e tampas."], "premissas": ["Assumimos que a obra civil, os equipamentos e a subestação serão executados conforme o cronograma.", "Assumimos que a entrega das 10 máquinas injetoras é progressiva ao longo do ano, viabilizando o ramp-up mensal de produção (não simultânea).", "Assumimos fornecimento de matéria-prima e de IML com OTIF do fornecedor > 97%.", "Assumimos o plano de vendas para o orçamento de vendas."], "entregas": ["1. Obra civil e infraestrutura (subestação).", "2. Aquisição, instalação e comissionamento das 10 máquinas injetoras.", "3. Fabricação e qualificação dos 7 moldes de balde.", "4. Fabricação e qualificação dos 3 moldes de tampa.", "5. Testes e homologação com clientes do pipeline comercial.", "6. Ramp-up de produção e vendas (jul–dez/2026).", "7. Contratação e capacitação do time operacional."], "restricoes": ["Cronograma de chegada/instalação das 10 máquinas injetoras é sequencial, limitando a capacidade nos meses iniciais.", "Operação das máquinas depende da conclusão prévia da subestação elétrica."], "riscos": ["RISCO PRINCIPAL — Atraso no cronograma de chegada/instalação das 10 máquinas injetoras compromete o atingimento de 500 t/mês; qualquer atraso nas máquinas ou no molde B15L empurra a meta para 2027.", "Atraso na entrega do molde crítico B15L (previsto até out/26) reduz o mix de produtos e a capacidade disponível nos meses anteriores.", "Reprovação técnica de baldes em testes com clientes do pipeline (ex.: Alibem — vazamento; Ledur — espessura/peso) atrasa homologações e a conversão do pipeline em vendas firmes.", "Baixo OTIF de fornecedores de IML compromete a disponibilidade de insumos para a produção.", "Dependência da conclusão da obra civil e da subestação elétrica antes da operação plena das máquinas.", "Demanda baixa de vendas.", "Contratação de empresas para a execução das obras."], "linhadotempo": ["Jul/26: 117,4 t | R$ 22,68/kg [estimativa]", "Ago/26: 116,8 t | R$ 22,69/kg [estimativa]", "Set/26: 376,7 t | R$ 20,24/kg [estimativa]", "Out/26: 426,2 t | R$ 20,10/kg — recebimento do molde B15L [estimativa]", "Nov/26: 502,2 t | R$ 19,61/kg — 1ª vez que atinge a meta [estimativa]", "Dez/26: 501,3 t | R$ 19,59/kg [estimativa]", "Total jul–dez/26: 2.040 t · Meta corporativa: 100% de aderência ao cronograma de obra civil, equipamentos e subestação (Card Estratégico 2026)."], "custos": ["CAPEX do projeto: R$ 72 milhões — 10 máquinas injetoras + 7 moldes de balde + 3 moldes de tampa + obra civil e subestação.", "Custo fixo-alvo 2026 (grupo): R$ 5,49/t faturada (Card Estratégico 2026)."]}};
+var mem={};
+var canStore=false;
+try{localStorage.setItem('__t','1');localStorage.removeItem('__t');canStore=true;}catch(e){canStore=false;}
+
+function store(data){
+  mem=data;
+  if(canStore){try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}}
+  var s=document.getElementById('saveStatus');
+  s.textContent=canStore?('salvo automaticamente às '+new Date().toLocaleTimeString('pt-BR')):'salvamento local indisponível — use Exportar JSON';
+}
+function load(){
+  if(canStore){try{var r=localStorage.getItem(KEY);if(r)return JSON.parse(r);}catch(e){}}
+  if(mem&&mem.blocks)return mem;
+  return DEFAULT_DATA;
+}
+function toast(msg){
+  var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},2200);
+}
+
+var deb;
+function debounce(fn,ms){return function(){clearTimeout(deb);deb=setTimeout(fn,ms);};}
+
+function makeNote(card,text,focus){
+  var body=card.querySelector('.card-body');
+  var wrap=document.createElement('div');wrap.className='note-wrap';
+  var n=document.createElement('div');
+  n.className='note';n.contentEditable='true';n.spellcheck=false;
+  n.setAttribute('data-ph','Digite aqui…');
+  if(text)n.textContent=text;
+  var del=document.createElement('button');del.className='del';del.innerHTML='×';del.title='Remover';
+  del.addEventListener('click',function(){wrap.remove();persist();});
+  n.addEventListener('input',debounce(persist,600));
+  n.addEventListener('blur',persist);
+  n.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();makeNote(card,'',true);}
+  });
+  wrap.appendChild(n);n.appendChild(del);
+  body.appendChild(wrap);
+  if(focus)n.focus();
+  return n;
+}
+
+function persist(){
+  var data={meta:{},blocks:{}};
+  document.querySelectorAll('[data-k]').forEach(function(el){data.meta[el.dataset.k]=el.value;});
+  document.querySelectorAll('.card').forEach(function(b){
+    var arr=[];
+    b.querySelectorAll('.note').forEach(function(n){
+      var txt=n.textContent.replace('×','').trim();
+      if(txt)arr.push(txt);
+    });
+    data.blocks[b.dataset.id]=arr;
+  });
+  store(data);
+  updateProgress(data);
+  balance();
+}
+
+function updateProgress(data){
+  var total=14,done=0;
+  for(var k in data.blocks){if(data.blocks[k]&&data.blocks[k].length)done++;}
+  document.getElementById('pfill').style.width=(done/total*100)+'%';
+  document.getElementById('ppct').textContent=done+'/14 blocos';
+}
+
+function balance(){
+  // Redistribui o crescimento: cards com mais conteúdo absorvem a sobra de altura do pilar
+  document.querySelectorAll('.pillar').forEach(function(p){
+    if(p.classList.contains('foraescopo-row'))return;
+    var cards=[].slice.call(p.querySelectorAll(':scope > .card'));
+    if(cards.length<2)return;
+    var lens=cards.map(function(c){
+      var t=0;c.querySelectorAll('.note').forEach(function(n){t+=n.textContent.length;});
+      return Math.max(t,40);
+    });
+    var tot=lens.reduce(function(a,b){return a+b;},0);
+    cards.forEach(function(c,i){
+      c.style.flexGrow=Math.max(1,Math.round(lens[i]/tot*10));
+    });
+  });
+}
+
+function updateReq(){
+  document.querySelectorAll('.meta-field.req').forEach(function(f){
+    var el=f.querySelector('input,select');
+    f.classList.toggle('filled', !!(el&&el.value&&String(el.value).trim()));
+  });
+}
+
+function render(data){
+  document.querySelectorAll('.card .card-body').forEach(function(b){b.innerHTML='';});
+  document.querySelectorAll('[data-k]').forEach(function(el){el.value=(data.meta&&data.meta[el.dataset.k])||'';});
+  document.querySelectorAll('.card').forEach(function(b){
+    var arr=(data.blocks&&data.blocks[b.dataset.id])||[];
+    arr.forEach(function(t){makeNote(b,t,false);});
+  });
+  updateProgress(data||{blocks:{}});
+  updateReq();
+  balance();
+}
+
+window.exportJSON=function(){
+  persist();
+  var data=load();
+  var nome=(data.meta&&data.meta.nome?data.meta.nome:'projeto').toLowerCase().replace(/[^a-z0-9]+/g,'_');
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='canvas_fibrasa_'+nome+'.json';
+  a.click();
+  toast('Canvas exportado em JSON.');
+};
+
+window.importJSON=function(ev){
+  var f=ev.target.files[0];if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var data=JSON.parse(r.result);
+      render(data);persist();
+      toast('Canvas importado com sucesso.');
+    }catch(e){toast('Arquivo inválido.');}
+  };
+  r.readAsText(f);
+  ev.target.value='';
+};
+
+window.novoCanvas=function(){
+  if(!confirm('Restaurar o conteúdo original do projeto INJETA ES 500? Suas edições locais serão substituídas. Exporte em JSON antes, se quiser guardar.'))return;
+  render(JSON.parse(JSON.stringify(DEFAULT_DATA)));
+  persist();
+  toast('Conteúdo original restaurado.');
+};
+
+document.querySelectorAll('.card .add').forEach(function(btn){
+  btn.addEventListener('click',function(){makeNote(btn.closest('.card'),'',true);});
+});
+document.querySelectorAll('[data-k]').forEach(function(el){
+  el.addEventListener('input',function(){updateReq();debounce(persist,600)();});
+  el.addEventListener('change',function(){updateReq();persist();});
+});
+
+render(load());
+})();
+</script>
+</body>
+</html>
